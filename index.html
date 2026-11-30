@@ -237,7 +237,7 @@
   <!-- ============ 下班倒计时 ============ -->
   <div class="toy">
     <h3>⏰ 弹性牛马进度条</h3>
-    <div class="desc">今天几点打的卡？填一下，剩下交给进度条</div>
+    <div class="desc">今天几点打的卡？早于 9:00 按 9:00 起算，其余按打卡 + 9h</div>
     <div class="clockin-row">
       <label for="clockinInput">打卡时间</label>
       <input type="time" id="clockinInput">
@@ -462,7 +462,6 @@ function fmtRemain(ms) {
 function tick() {
   var now = new Date();
   var ci = clockinDate();
-  var off = new Date(ci.getTime() + 9 * 3600 * 1000);   // setHours 自动跨日
   var dinner = new Date(now); dinner.setHours(18, 0, 0, 0);
   var offEl = document.getElementById("offClock");
   var dinEl = document.getElementById("dinnerClock");
@@ -476,6 +475,10 @@ function tick() {
     note.textContent = "还没上班，进度条保持清白";
     return;
   }
+  // 早于 9:00 打卡 → 按 9:00 起算 (早到不早走)
+  var nine = new Date(now); nine.setHours(9, 0, 0, 0);
+  var eff = ci < nine ? nine : ci;
+  var off = new Date(eff.getTime() + 9 * 3600 * 1000);
   dinEl.textContent = now < dinner ? fmtRemain(dinner - now) : "开吃 🍚";
   if (now >= off) {
     offEl.textContent = "已下班 🎉";
@@ -483,10 +486,11 @@ function tick() {
     note.textContent = "牛马进度 100%，功德圆满，请勿加班";
   } else {
     offEl.textContent = fmtRemain(off - now);
-    var total = off - ci, done = now - ci;
+    var total = off - eff, done = Math.max(0, now - eff);
     var pct = Math.min(100, Math.round(done / total * 100));
     bar.style.width = pct + "%";
-    note.textContent = "今日牛马进度 " + pct + "%"
+    note.textContent = (eff > ci ? "打卡早于 9 点，按 9:00 起算 · " : "")
+      + "今日牛马进度 " + pct + "%"
       + (now >= dinner ? " · 干饭时段，吃饱再战"
       : pct >= 80 ? " · 冲刺阶段！" : "");
   }
