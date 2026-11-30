@@ -240,7 +240,7 @@
     <div class="desc">今天几点打的卡？早于 9:00 按 9:00 起算，其余按打卡 + 9h</div>
     <div class="clockin-row">
       <label for="clockinInput">打卡时间</label>
-      <input type="time" id="clockinInput">
+      <input type="text" id="clockinInput" placeholder="9:00 / 8.56 / 9. / 9点半" maxlength="10" style="width:150px;">
       <span class="tip">记在今天，明天再填</span>
     </div>
     <div class="dual-clock">
@@ -442,14 +442,35 @@ function pickOne() {
 /* ================= 弹性牛马进度条（打卡 + 9h 下班，18:00 干饭） ================= */
 var CLOCKIN_KEY = "toy_clockin";
 var clockinInput = document.getElementById("clockinInput");
-clockinInput.value = localStorage.getItem(CLOCKIN_KEY) || "09:00";
+
+// 宽松解析: 9:00 / 8.56 / 9. / 9点半 / 9 都认 (点/冒号后数字直接作分钟, 8.5 -> 08:05)
+function parseHM(raw) {
+  var s = (raw || "").trim().replace(/。/g, ".").replace(/：/g, ":").replace(/，/g, ":")
+    .replace(/点半/g, ":30").replace(/半/g, ":30").replace(/点/g, ":");
+  var parts = s.split(/[:.]/).filter(Boolean);
+  if (!parts.length || parts.length > 2) return null;
+  if (!parts.every(function (p) { return /^\d+$/.test(p); })) return null;  // 严格数字, 拒绝 9.5x
+  var h = parseInt(parts[0], 10);
+  var m = parts.length === 2 ? parseInt(parts[1], 10) : 0;
+  if (isNaN(h) || isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59) return null;
+  return [h, m];
+}
+clockinInput.value = localStorage.getItem(CLOCKIN_KEY) || "9:00";
 clockinInput.onchange = function () {
-  if (!this.value) return;
-  localStorage.setItem(CLOCKIN_KEY, this.value);
+  var raw = this.value;
+  var hm = parseHM(raw);
+  if (!hm) {   // 没认出来: 不保存, 提示一下
+    this.value = localStorage.getItem(CLOCKIN_KEY) || "9:00";
+    document.getElementById("dayNote").textContent = "没认出来 \"" + raw + "\"…试试 9:00 / 8.56 / 9点半";
+    return;
+  }
+  var norm = hm[0] + ":" + (hm[1] < 10 ? "0" : "") + hm[1];
+  this.value = norm;
+  localStorage.setItem(CLOCKIN_KEY, norm);
   tick();
 };
 function clockinDate() {
-  var v = clockinInput.value || "09:00";
+  var v = clockinInput.value || "9:00";
   var p = v.split(":");
   var d = new Date(); d.setHours(+p[0], +p[1], 0, 0);
   return d;
