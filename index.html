@@ -1002,15 +1002,10 @@ var typeObjs = [];
 var typeBest = +(localStorage.getItem("toy_type_best") || 0);
 if (typeBest) document.getElementById("typeBest").textContent = typeBest;
 function typeReset() {
-  var shuffled = SENTENCES.slice().sort(function () { return Math.random() - 0.5; });
-  var pool = [shuffled[0]];   // 两句合计不超过 42 字, 避免两段长句连打
-  for (var i = 1; i < shuffled.length && pool.length < 2; i++) {
-    if (pool[0].t.length + shuffled[i].t.length <= 42) pool.push(shuffled[i]);
-  }
-  typeObjs = pool;
-  typeTarget = pool.map(function (o) { return o.t; }).join("");
-  document.getElementById("typeSrc").textContent =
-    "—— " + pool.map(function (o) { return o.src; }).join("、");
+  var pick = SENTENCES[Math.floor(Math.random() * SENTENCES.length)];   // 一次只出一句
+  typeObjs = [pick];
+  typeTarget = pick.t;
+  document.getElementById("typeSrc").textContent = "—— " + pick.src;
   typeStart = 0; typeDone = false;
   clearInterval(typeTimer); typeTimer = null;
   var box = document.getElementById("typeTarget");
