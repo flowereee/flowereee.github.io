@@ -370,7 +370,7 @@
   <!-- ============ 中文打字测速 ============ -->
   <div class="toy">
     <h3>⌨️ 中文打字测速</h3>
-    <div class="desc">照着成语打，逐字判对错，计时从第一个字开始</div>
+    <div class="desc">照着短句打，逐字判对错，打完告诉你什么水平</div>
     <div class="type-target" id="typeTarget"></div>
     <input class="type-input" id="typeInput" placeholder="在这里照着上面打" autocomplete="off">
     <div class="type-stats">
@@ -943,17 +943,20 @@ document.addEventListener("keydown", function (e) {
 g2Render();
 
 /* ================= 中文打字测速 ================= */
-var IDIOMS = ["画蛇添足","守株待兔","亡羊补牢","掩耳盗铃","井底之蛙","刻舟求剑","自相矛盾","滥竽充数",
-  "买椟还珠","郑人买履","对牛弹琴","杯弓蛇影","打草惊蛇","水滴石穿","百发百中","班门弄斧",
-  "抛砖引玉","八仙过海","雪中送炭","锦上添花","一鸣惊人","螳臂当车","愚公移山","卧薪尝胆",
-  "破釜沉舟","四面楚歌","草木皆兵","风声鹤唳","指鹿为马","纸上谈兵","胸有成竹","出奇制胜",
-  "集思广益","群策群力","标新立异","匠心独运"];
+var SENTENCES = [
+  "今天也是元气满满的一天吗","中午吃什么永远是最难的题","摸鱼五分钟快乐一整天","下班的铃声最好听",
+  "周一盼周五日子过得飞快","打工人的钱包经不起大促","秋天的第一杯奶茶还没喝到","会议开完已经忘了主题是啥",
+  "猫咪睡觉的样子治愈一切","周末的计划永远赶不上变化","奶茶三分糖刚好不腻","地铁拥挤是都市的日常",
+  "深夜的代码总是格外清醒","天气预报说不下雨结果下了","减肥的计划从明天开始","读书和运动都不能辜负",
+  "早睡早起是个传说","外卖红包比工资涨得快","诗和远方的车票有点贵","认真工作的人最有魅力",
+  "摸鱼的时候时间总是飞快","喝水都要定闹钟的打工人","表情包是当代人的第二语言","睡前刷手机一刷就停不下来"
+];
 var typeTarget = "", typeStart = 0, typeTimer = null, typeDone = false, typeComposing = false;
 var typeBest = +(localStorage.getItem("toy_type_best") || 0);
 if (typeBest) document.getElementById("typeBest").textContent = typeBest;
 function typeReset() {
-  var pool = IDIOMS.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 6);
-  typeTarget = pool.join("");
+  var pool = SENTENCES.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 2);
+  typeTarget = pool.join(" ");
   typeStart = 0; typeDone = false;
   clearInterval(typeTimer); typeTimer = null;
   var box = document.getElementById("typeTarget");
@@ -969,6 +972,15 @@ function typeReset() {
   document.getElementById("typeTime").textContent = "0.0";
   document.getElementById("typeAcc").textContent = "--";
   document.getElementById("typeMsg").textContent = "";
+}
+function typeLevel(cpm) {   // 中文键速大致分档 (拼音输入日常水平参考)
+  if (cpm < 15) return "龟速档：手在热身，别急";
+  if (cpm < 30) return "悠闲档：打字像散步";
+  if (cpm < 50) return "普通档：日常聊天够用";
+  if (cpm < 70) return "熟练档：办公党主力速度";
+  if (cpm < 90) return "高手档：键盘上长出来的手";
+  if (cpm < 120) return "大神档：人肉复制粘贴机";
+  return "速录级：建议兼职去打字幕";
 }
 function typeTick() {
   if (!typeStart || typeDone) return;
@@ -1001,7 +1013,7 @@ function typeProcess() {   // 只用「已上屏的汉字」判字, 不碰拼音
     clearInterval(typeTimer); typeTimer = null;
     var sec = (Date.now() - typeStart) / 1000;
     var cpm = Math.round(typeTarget.length / sec * 60);
-    var msg = "🎉 " + cpm + " 字/分 · 用时 " + sec.toFixed(1) + "s";
+    var msg = "🎉 " + cpm + " 字/分 · 用时 " + sec.toFixed(1) + "s · " + typeLevel(cpm);
     if (!typeBest || cpm > typeBest) {
       typeBest = cpm;
       localStorage.setItem("toy_type_best", typeBest);
