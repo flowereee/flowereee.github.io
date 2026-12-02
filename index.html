@@ -203,6 +203,7 @@
 
   /* 中文打字测速 */
   .type-target { line-height: 2.1; font-size: 17px; letter-spacing: .06em; margin-bottom: 10px; word-break: break-all; min-height: 72px; }
+  .type-src { font-size: 12px; color: #b0a488; text-align: right; margin: -8px 0 8px; min-height: 16px; }
   .type-target span.ok { color: var(--green); font-weight: 700; }
   .type-target span.bad { color: var(--red); font-weight: 700; background: #fde8e4; border-radius: 4px; }
   .type-target span.todo { color: #b8ab8f; }
@@ -372,6 +373,7 @@
     <h3>⌨️ 中文打字测速</h3>
     <div class="desc">名著名句与名人名言（含标点），逐字判对错，打完告诉你什么水平和出处</div>
     <div class="type-target" id="typeTarget"></div>
+    <div class="type-src" id="typeSrc"></div>
     <input class="type-input" id="typeInput" placeholder="在这里照着上面打" autocomplete="off">
     <div class="type-stats">
       <span>用时 <span id="typeTime">0.0</span>s</span>
@@ -1007,6 +1009,8 @@ function typeReset() {
   }
   typeObjs = pool;
   typeTarget = pool.map(function (o) { return o.t; }).join("");
+  document.getElementById("typeSrc").textContent =
+    "—— " + pool.map(function (o) { return o.src; }).join("、");
   typeStart = 0; typeDone = false;
   clearInterval(typeTimer); typeTimer = null;
   var box = document.getElementById("typeTarget");
