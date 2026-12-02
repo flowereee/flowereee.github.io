@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="每日一句">
+<link rel="apple-touch-icon" href="icon.png">
+<title>每日一句</title>
+<style>
+  :root { --bg: #fdf6e3; --ink: #2b2b2b; --dim: #b0a488; --accent: #0f5c4c; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", sans-serif;
+    background: var(--bg); color: var(--ink);
+    min-height: 100vh;
+    background-image: radial-gradient(circle at 1px 1px, rgba(43,43,43,.05) 1px, transparent 0);
+    background-size: 22px 22px;
+  }
+  .wrap {
+    max-width: 480px; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) 24px 40px;
+    min-height: 100vh; display: flex; flex-direction: column;
+  }
+  .head { text-align: center; padding: 28px 0 8px; }
+  .head .emoji { font-size: 44px; }
+  .head h1 { font-size: 17px; letter-spacing: .3em; font-weight: 700; margin-top: 6px; }
+  .head .date { font-size: 13px; color: var(--dim); margin-top: 4px; }
+
+  .card {
+    flex: 1; display: flex; flex-direction: column; justify-content: center;
+    background: #fff; border: 2px solid var(--ink); border-radius: 20px;
+    box-shadow: 0 4px 0 rgba(43,43,43,.12); padding: 34px 26px; margin: 18px 0;
+  }
+  .quote {
+    font-family: "Songti SC", "STSong", serif;
+    font-size: 24px; line-height: 1.9; letter-spacing: .04em;
+  }
+  .author { text-align: right; color: var(--dim); font-size: 14px; margin-top: 22px; }
+
+  .btns { display: flex; gap: 12px; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  button {
+    flex: 1; font-family: inherit; font-size: 15px; font-weight: 700;
+    padding: 13px 0; border-radius: 14px; border: 2px solid var(--ink);
+    background: #ffe98a; color: var(--ink); cursor: pointer;
+    box-shadow: 0 3px 0 var(--ink);
+  }
+  button:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
+  button.ghost { background: #fff; }
+  .hint { text-align: center; font-size: 12px; color: var(--dim); }
+  .loading { text-align: center; color: var(--dim); padding: 40px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="emoji">📖</div>
+    <h1>每日一句</h1>
+    <div class="date" id="dateLine"></div>
+  </div>
+  <div class="card">
+    <div class="loading" id="loading">加载句库中…</div>
+    <div class="quote" id="quote" style="display:none;"></div>
+    <div class="author" id="author" style="display:none;"></div>
+  </div>
+  <div class="btns">
+    <button class="ghost" id="copyBtn" onclick="copyQuote()">复制</button>
+    <button onclick="nextQuote()">换一句</button>
+  </div>
+  <div class="hint">与 Mac 版同一套洗牌循环 · 一轮内不重复</div>
+</div>
+
+<script>
+var K = { order: "mq_order", pos: "mq_pos", date: "mq_date", ver: "mq_ver" };
+var QUOTES = [], order = null;
+
+function todayString() {
+  var d = new Date();
+  return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+}
+function get(k, fallback) {
+  var v = localStorage.getItem(k);
+  return v === null ? fallback : v;
+}
+function cycle() {   // 与 mac 版同构: 数量变了(句库更新)就重洗
+  var ver = +get(K.ver, "0");
+  if (ver === QUOTES.length && get(K.order, "").split(",").length === QUOTES.length) {
+    return get(K.order, "").split(",").map(Number);
+  }
+  order = Array.from({ length: QUOTES.length }, function (_, i) { return i; });
+  for (var i = order.length - 1; i > 0; i--) {   // Fisher-Yates
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = order[i]; order[i] = order[j]; order[j] = t;
+  }
+  localStorage.setItem(K.order, order.join(","));
+  localStorage.setItem(K.ver, String(QUOTES.length));
+  localStorage.setItem(K.pos, "0");
+  return order;
+}
+function checkDay() {   // 换日: 序列前进一格
+  if (get(K.date, "") !== todayString()) {
+    localStorage.setItem(K.date, todayString());
+    var ord = cycle();
+    var pos = +get(K.pos, "0") + 1;
+    if (pos >= ord.length) {   // 一轮耗尽: 重洗牌开新循环(网页端不生成新句, 由 Mac 端负责扩充)
+      pos = 0;
+      var fresh = Array.from({ length: QUOTES.length }, function (_, i) { return i; });
+      for (var i = fresh.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = fresh[i]; fresh[i] = fresh[j]; fresh[j] = t;
+      }
+      localStorage.setItem(K.order, fresh.join(","));
+      localStorage.setItem(K.ver, String(QUOTES.length));
+      ord = fresh;
+    }
+    localStorage.setItem(K.pos, String(pos));
+  }
+}
+function show() {
+  var ord = cycle();
+  var idx = ord[+get(K.pos, "0") % ord.length];
+  var q = QUOTES[idx];
+  document.getElementById("quote").textContent = q[0];
+  document.getElementById("author").textContent = "—— " + q[1];
+  document.getElementById("quote").style.display = "";
+  document.getElementById("author").style.display = "";
+  document.getElementById("loading").style.display = "none";
+}
+function nextQuote() {
+  checkDay();
+  var ord = cycle();
+  localStorage.setItem(K.pos, String((+get(K.pos, "0") + 1) % ord.length));
+  show();
+}
+function copyQuote() {
+  var text = document.getElementById("quote").textContent + "\n" + document.getElementById("author").textContent;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text);
+  } else {
+    var ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); document.body.removeChild(ta);
+  }
+  var b = document.getElementById("copyBtn");
+  b.textContent = "已复制 ✓";
+  setTimeout(function () { b.textContent = "复制"; }, 1200);
+}
+function renderDate() {
+  var d = new Date();
+  var wd = ["日", "一", "二", "三", "四", "五", "六"][d.getDay()];
+  document.getElementById("dateLine").textContent =
+    d.getMonth() + 1 + " 月 " + d.getDate() + " 日 · 星期" + wd;
+}
+fetch("quotes.txt", { cache: "no-store" })
+  .then(function (r) { return r.text(); })
+  .then(function (t) {
+    t.split("\n").forEach(function (line) {
+      line = line.trim();
+      if (!line) return;
+      var i = line.indexOf("|");
+      if (i > 0) QUOTES.push([line.slice(0, i), line.slice(i + 1)]);
+      else QUOTES.push([line, "佚名"]);
+    });
+    checkDay();
+    renderDate();
+    show();
+  })
+  .catch(function () {
+    document.getElementById("loading").textContent = "句库加载失败，检查网络后重试";
+  });
+</script>
+</body>
+</html>
