@@ -237,7 +237,7 @@
   <!-- ============ 下班倒计时 ============ -->
   <div class="toy">
     <h3>⏰ 弹性牛马进度条</h3>
-    <div class="desc">今天几点打的卡？早于 9:00 按 9:00 起算，其余按打卡 + 9h</div>
+    <div class="desc">今天几点打的卡？早于 9:00 按 9:00 起算；没填默认按 10:00</div>
     <div class="clockin-row">
       <label for="clockinInput">打卡时间</label>
       <input type="text" id="clockinInput" placeholder="9:00 / 8.56 / 9. / 9点半" maxlength="10" style="width:150px;">
@@ -455,7 +455,7 @@ function parseHM(raw) {
   if (isNaN(h) || isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59) return null;
   return [h, m];
 }
-clockinInput.value = localStorage.getItem(CLOCKIN_KEY) || "9:00";
+clockinInput.value = localStorage.getItem(CLOCKIN_KEY) || "10:00";   // 没填过默认 10:00 打卡
 clockinInput.onchange = function () {
   var raw = this.value;
   var hm = parseHM(raw);
@@ -470,7 +470,7 @@ clockinInput.onchange = function () {
   tick();
 };
 function clockinDate() {
-  var v = clockinInput.value || "9:00";
+  var v = clockinInput.value || "10:00";   // 没填默认 10:00
   var p = v.split(":");
   var d = new Date(); d.setHours(+p[0], +p[1], 0, 0);
   return d;
