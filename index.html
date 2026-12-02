@@ -948,7 +948,7 @@ var IDIOMS = ["画蛇添足","守株待兔","亡羊补牢","掩耳盗铃","井�
   "抛砖引玉","八仙过海","雪中送炭","锦上添花","一鸣惊人","螳臂当车","愚公移山","卧薪尝胆",
   "破釜沉舟","四面楚歌","草木皆兵","风声鹤唳","指鹿为马","纸上谈兵","胸有成竹","出奇制胜",
   "集思广益","群策群力","标新立异","匠心独运"];
-var typeTarget = "", typeStart = 0, typeTimer = null, typeDone = false;
+var typeTarget = "", typeStart = 0, typeTimer = null, typeDone = false, typeComposing = false;
 var typeBest = +(localStorage.getItem("toy_type_best") || 0);
 if (typeBest) document.getElementById("typeBest").textContent = typeBest;
 function typeReset() {
@@ -965,6 +965,7 @@ function typeReset() {
   });
   var inp = document.getElementById("typeInput");
   inp.value = ""; inp.disabled = false;
+  typeComposing = false;
   document.getElementById("typeTime").textContent = "0.0";
   document.getElementById("typeAcc").textContent = "--";
   document.getElementById("typeMsg").textContent = "";
@@ -973,10 +974,17 @@ function typeTick() {
   if (!typeStart || typeDone) return;
   document.getElementById("typeTime").textContent = ((Date.now() - typeStart) / 1000).toFixed(1);
 }
-document.getElementById("typeInput").addEventListener("input", function () {
-  if (typeDone) { this.value = ""; return; }
+function typeEnsureTimer() {
   if (!typeStart) { typeStart = Date.now(); typeTimer = setInterval(typeTick, 100); }
-  var typed = this.value;
+}
+function typeProcess() {   // 只用「已上屏的汉字」判字, 不碰拼音组字内容
+  if (typeDone) {
+    document.getElementById("typeInput").value = "";
+    return;
+  }
+  typeEnsureTimer();
+  var inp = document.getElementById("typeInput");
+  var typed = inp.value;
   var spans = document.querySelectorAll("#typeTarget span");
   var correct = 0;
   for (var i = 0; i < spans.length; i++) {
@@ -1001,9 +1009,25 @@ document.getElementById("typeInput").addEventListener("input", function () {
       msg += " · 新纪录！";
     }
     document.getElementById("typeMsg").textContent = msg;
-    document.getElementById("typeInput").disabled = true;
+    inp.disabled = true;
   }
-});
+}
+(function bindTyping() {
+  var inp = document.getElementById("typeInput");
+  inp.addEventListener("compositionstart", function () {
+    typeComposing = true;
+    typeEnsureTimer();   // 从敲拼音的第一个键开始计时
+  });
+  inp.addEventListener("compositionend", function () {
+    typeComposing = false;
+    typeProcess();       // 选字上屏后, 拿最终汉字比对
+  });
+  inp.addEventListener("input", function (e) {
+    if (typeDone) { this.value = ""; return; }
+    if (typeComposing || e.isComposing) return;   // 组字中(拼音字母)不判字不计长度
+    typeProcess();
+  });
+})();
 typeReset();
 
 /* ================= 石头剪刀布 ================= */
