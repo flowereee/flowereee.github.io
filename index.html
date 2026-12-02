@@ -370,7 +370,7 @@
   <!-- ============ 中文打字测速 ============ -->
   <div class="toy">
     <h3>⌨️ 中文打字测速</h3>
-    <div class="desc">照着短句打，逐字判对错，打完告诉你什么水平</div>
+    <div class="desc">短句与名著名句混着出，逐字判对错，打完告诉你什么水平</div>
     <div class="type-target" id="typeTarget"></div>
     <input class="type-input" id="typeInput" placeholder="在这里照着上面打" autocomplete="off">
     <div class="type-stats">
@@ -379,7 +379,7 @@
       <span>纪录 <span id="typeBest">--</span> 字/分</span>
     </div>
     <div class="rps-verdict" id="typeMsg" style="min-height:22px;margin-top:6px;"></div>
-    <button onclick="typeReset()">换一批成语</button>
+    <button onclick="typeReset()">换一批句子</button>
   </div>
 
   <!-- ============ 石头剪刀布 ============ -->
@@ -944,19 +944,61 @@ g2Render();
 
 /* ================= 中文打字测速 ================= */
 var SENTENCES = [
-  "今天也是元气满满的一天吗","中午吃什么永远是最难的题","摸鱼五分钟快乐一整天","下班的铃声最好听",
-  "周一盼周五日子过得飞快","打工人的钱包经不起大促","秋天的第一杯奶茶还没喝到","会议开完已经忘了主题是啥",
-  "猫咪睡觉的样子治愈一切","周末的计划永远赶不上变化","奶茶三分糖刚好不腻","地铁拥挤是都市的日常",
-  "深夜的代码总是格外清醒","天气预报说不下雨结果下了","减肥的计划从明天开始","读书和运动都不能辜负",
-  "早睡早起是个传说","外卖红包比工资涨得快","诗和远方的车票有点贵","认真工作的人最有魅力",
-  "摸鱼的时候时间总是飞快","喝水都要定闹钟的打工人","表情包是当代人的第二语言","睡前刷手机一刷就停不下来"
+  // 日常短句
+  { t: "今天也是元气满满的一天吗" },
+  { t: "中午吃什么永远是最难的题" },
+  { t: "摸鱼五分钟快乐一整天" },
+  { t: "下班的铃声最好听" },
+  { t: "周一盼周五日子过得飞快" },
+  { t: "打工人的钱包经不起大促" },
+  { t: "秋天的第一杯奶茶还没喝到" },
+  { t: "会议开完已经忘了主题是啥" },
+  { t: "猫咪睡觉的样子治愈一切" },
+  { t: "周末的计划永远赶不上变化" },
+  { t: "奶茶三分糖刚好不腻" },
+  { t: "地铁拥挤是都市的日常" },
+  { t: "深夜的代码总是格外清醒" },
+  { t: "天气预报说不下雨结果下了" },
+  { t: "减肥的计划从明天开始" },
+  { t: "读书和运动都不能辜负" },
+  { t: "早睡早起是个传说" },
+  { t: "外卖红包比工资涨得快" },
+  { t: "诗和远方的车票有点贵" },
+  { t: "认真工作的人最有魅力" },
+  { t: "摸鱼的时候时间总是飞快" },
+  { t: "喝水都要定闹钟的打工人" },
+  { t: "表情包是当代人的第二语言" },
+  { t: "睡前刷手机一刷就停不下来" },
+  // 名著名句
+  { t: "你要永远对你驯服的东西负责", src: "《小王子》" },
+  { t: "看东西只有用心才能看得清楚", src: "《小王子》" },
+  { t: "所有的大人都曾经是小孩", src: "《小王子》" },
+  { t: "一个人可以被毁灭但不能被打败", src: "《老人与海》" },
+  { t: "这是最好的时代也是最坏的时代", src: "《双城记》" },
+  { t: "明天又是新的一天", src: "《飘》" },
+  { t: "我们的精神是平等的", src: "《简·爱》" },
+  { t: "生而为人我很抱歉", src: "《人间失格》" },
+  { t: "城外的人想冲进去城里的人想逃出来", src: "《围城》" },
+  { t: "满地都是六便士他却抬头看见了月亮", src: "《月亮与六便士》" },
+  { t: "世事洞明皆学问人情练达即文章", src: "《红楼梦》" },
+  { t: "话说天下大势分久必合合久必分", src: "《三国演义》" },
+  { t: "山高自有客行路水深自有渡船人", src: "《西游记》" },
+  { t: "人固有一死或重于泰山或轻于鸿毛", src: "《史记》" },
+  { t: "学而时习之不亦说乎", src: "《论语》" },
+  { t: "知己知彼百战不殆", src: "《孙子兵法》" },
+  { t: "过去都是假的回忆是一条没有归途的路", src: "《百年孤独》" },
+  { t: "我愿意深深地扎入生活", src: "《瓦尔登湖》" },
+  { t: "死并非生的对立面而是作为生的一部分永存", src: "《挪威的森林》" },
+  { t: "长大是人必经的溃烂", src: "《麦田里的守望者》" }
 ];
 var typeTarget = "", typeStart = 0, typeTimer = null, typeDone = false, typeComposing = false;
+var typeObjs = [];
 var typeBest = +(localStorage.getItem("toy_type_best") || 0);
 if (typeBest) document.getElementById("typeBest").textContent = typeBest;
 function typeReset() {
   var pool = SENTENCES.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 2);
-  typeTarget = pool.join(" ");
+  typeObjs = pool;
+  typeTarget = pool.map(function (o) { return o.t; }).join(" ");
   typeStart = 0; typeDone = false;
   clearInterval(typeTimer); typeTimer = null;
   var box = document.getElementById("typeTarget");
@@ -1014,6 +1056,8 @@ function typeProcess() {   // 只用「已上屏的汉字」判字, 不碰拼音
     var sec = (Date.now() - typeStart) / 1000;
     var cpm = Math.round(typeTarget.length / sec * 60);
     var msg = "🎉 " + cpm + " 字/分 · 用时 " + sec.toFixed(1) + "s · " + typeLevel(cpm);
+    var srcs = typeObjs.map(function (o) { return o.src; }).filter(Boolean);
+    if (srcs.length) msg += " · 出处 " + srcs.join("、");
     if (!typeBest || cpm > typeBest) {
       typeBest = cpm;
       localStorage.setItem("toy_type_best", typeBest);
