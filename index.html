@@ -182,6 +182,42 @@
   }
   .reaction-box.go { background: #a8e6b8; }
   .reaction-stats { font-size: 13px; color: #8a7f68; margin-top: 8px; }
+
+  /* 2048 */
+  .g2048-wrap { position: relative; width: 248px; margin: 0 auto; }
+  .g2048-grid {
+    display: grid; grid-template-columns: repeat(4, 52px); grid-auto-rows: 52px; gap: 8px;
+    background: #e9dfc6; border: 2px solid var(--ink); border-radius: 12px; padding: 8px;
+  }
+  .g2048-tile {
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 8px; font-weight: 800; font-size: 18px; color: var(--ink);
+  }
+  .g2048-tile.t0 { background: rgba(255,255,255,.45); }
+  .g2048-tile.small { font-size: 12px; }
+  .g2048-tile.white { color: #fff; }
+  .g2048-hud { display: flex; justify-content: space-between; font-weight: 700; font-size: 14px; margin-top: 10px; }
+  .t2{background:#fff3c4}.t4{background:#ffe08a}.t8{background:#ffb84d}.t16{background:#ff9438}
+  .t32{background:#ff6b35}.t64{background:#e04b2f}.t128{background:#3d6be0}.t256{background:#2f9e5f}
+  .t512{background:#8a5ce0}.t1024{background:#e0533d}.t2048{background:#0f5c4c}
+
+  /* 中文打字测速 */
+  .type-target { line-height: 2.1; font-size: 17px; letter-spacing: .06em; margin-bottom: 10px; word-break: break-all; min-height: 72px; }
+  .type-target span.ok { color: var(--green); font-weight: 700; }
+  .type-target span.bad { color: var(--red); font-weight: 700; background: #fde8e4; border-radius: 4px; }
+  .type-target span.todo { color: #b8ab8f; }
+  .type-input {
+    width: 100%; font-family: inherit; font-size: 16px; padding: 10px 14px;
+    border: 2px solid var(--ink); border-radius: 12px; outline: none; background: #fffdf5;
+  }
+  .type-stats { font-size: 13px; color: #8a7f68; margin-top: 8px; display: flex; justify-content: space-between; }
+
+  /* 石头剪刀布 */
+  .rps-row { display: flex; gap: 10px; margin-top: 12px; }
+  .rps-btn { font-size: 26px; padding: 8px 0; flex: 1; }
+  .rps-arena { min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 30px; }
+  .rps-verdict { text-align: center; font-weight: 800; font-size: 15px; min-height: 24px; }
+  .rps-stats { font-size: 13px; color: #8a7f68; text-align: center; margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -315,6 +351,49 @@
     <div class="desc">等它变绿的瞬间点下去，抢跑 = 重来</div>
     <div class="reaction-box" id="reactBox" onclick="reactClick()">点击开始</div>
     <div class="reaction-stats">本次：<span id="reactNow">--</span> ms · 你的最好成绩：<span id="reactBest">--</span> ms</div>
+  </div>
+
+  <!-- ============ 2048 ============ -->
+  <div class="toy">
+    <h3>🔢 2048</h3>
+    <div class="desc">方向键 / WASD 滑动合并，冲 2048</div>
+    <div class="g2048-wrap">
+      <div class="g2048-grid" id="g2048Grid"></div>
+      <div class="overlay" id="g2048Overlay">
+        <div id="g2048Msg">合并方块，合出 2048 就赢了</div>
+        <button id="g2048Btn" onclick="g2048Start()">开始</button>
+      </div>
+    </div>
+    <div class="g2048-hud"><span>得分 <span id="g2048Score">0</span></span><span>最高 <span id="g2048Best">0</span></span></div>
+  </div>
+
+  <!-- ============ 中文打字测速 ============ -->
+  <div class="toy">
+    <h3>⌨️ 中文打字测速</h3>
+    <div class="desc">照着成语打，逐字判对错，计时从第一个字开始</div>
+    <div class="type-target" id="typeTarget"></div>
+    <input class="type-input" id="typeInput" placeholder="在这里照着上面打" autocomplete="off">
+    <div class="type-stats">
+      <span>用时 <span id="typeTime">0.0</span>s</span>
+      <span>正确率 <span id="typeAcc">--</span></span>
+      <span>纪录 <span id="typeBest">--</span> 字/分</span>
+    </div>
+    <div class="rps-verdict" id="typeMsg" style="min-height:22px;margin-top:6px;"></div>
+    <button onclick="typeReset()">换一批成语</button>
+  </div>
+
+  <!-- ============ 石头剪刀布 ============ -->
+  <div class="toy">
+    <h3>✊ 石头剪刀布</h3>
+    <div class="desc">和命运猜拳，连胜记在档案里</div>
+    <div class="rps-arena"><span id="rpsMe">❔</span><span style="font-size:15px;color:#b0a488;">VS</span><span id="rpsCpu">❔</span></div>
+    <div class="rps-verdict" id="rpsVerdict">出招吧</div>
+    <div class="rps-row">
+      <button class="rps-btn" onclick="rpsPlay(0)">✊</button>
+      <button class="rps-btn" onclick="rpsPlay(1)">✋</button>
+      <button class="rps-btn" onclick="rpsPlay(2)">✌️</button>
+    </div>
+    <div class="rps-stats" id="rpsStats"></div>
   </div>
 
 </div>
@@ -763,6 +842,202 @@ function reactClick() {
     reactBox.textContent = dt + " ms · " + tag + " · 点我再测";
   }
 }
+
+/* ================= 2048 ================= */
+var g2 = { board: Array(16).fill(0), score: 0, running: false };
+var g2Best = +(localStorage.getItem("toy_2048_best") || 0);
+document.getElementById("g2048Best").textContent = g2Best;
+(function build2048() {
+  var grid = document.getElementById("g2048Grid");
+  for (var i = 0; i < 16; i++) {
+    var d = document.createElement("div");
+    d.className = "g2048-tile t0";
+    grid.appendChild(d);
+  }
+})();
+function g2Render() {
+  var tiles = document.querySelectorAll("#g2048Grid .g2048-tile");
+  for (var i = 0; i < 16; i++) {
+    var v = g2.board[i];
+    tiles[i].className = "g2048-tile t" + v + (v >= 128 ? " white" : "") + (v >= 1024 ? " small" : "");
+    tiles[i].textContent = v || "";
+  }
+  document.getElementById("g2048Score").textContent = g2.score;
+}
+function g2Add() {
+  var empty = [];
+  for (var i = 0; i < 16; i++) if (!g2.board[i]) empty.push(i);
+  if (!empty.length) return;
+  g2.board[empty[Math.floor(Math.random() * empty.length)]] = Math.random() < 0.9 ? 2 : 4;
+}
+function g2Line(dir, i) {   // 按移动方向从起点排到终点
+  var cells = [];
+  for (var k = 0; k < 4; k++) {
+    if (dir === "up") cells.push(k * 4 + i);
+    else if (dir === "down") cells.push((3 - k) * 4 + i);
+    else if (dir === "left") cells.push(i * 4 + k);
+    else cells.push(i * 4 + (3 - k));
+  }
+  return cells;
+}
+function g2Slide(cells) {
+  var vals = cells.map(function (c) { return g2.board[c]; }).filter(function (v) { return v; });
+  var out = [], gain = 0;
+  for (var i = 0; i < vals.length; i++) {
+    if (i + 1 < vals.length && vals[i] === vals[i + 1]) { out.push(vals[i] * 2); gain += vals[i] * 2; i++; }
+    else out.push(vals[i]);
+  }
+  while (out.length < 4) out.push(0);
+  var changed = false;
+  for (var j = 0; j < 4; j++) {
+    if (g2.board[cells[j]] !== out[j]) changed = true;
+    g2.board[cells[j]] = out[j];
+  }
+  return { changed: changed, gain: gain };
+}
+function g2CanMove() {
+  if (g2.board.indexOf(0) >= 0) return true;
+  for (var y = 0; y < 4; y++) for (var x = 0; x < 4; x++) {
+    var v = g2.board[y * 4 + x];
+    if (x < 3 && v === g2.board[y * 4 + x + 1]) return true;
+    if (y < 3 && v === g2.board[(y + 1) * 4 + x]) return true;
+  }
+  return false;
+}
+function g2Move(dir) {
+  if (!g2.running) return;
+  var changed = false, gain = 0;
+  for (var i = 0; i < 4; i++) {
+    var r = g2Slide(g2Line(dir, i));
+    changed = changed || r.changed;
+    gain += r.gain;
+  }
+  if (!changed) return;
+  g2.score += gain;
+  if (g2.score > g2Best) {
+    g2Best = g2.score;
+    localStorage.setItem("toy_2048_best", g2Best);
+    document.getElementById("g2048Best").textContent = g2Best;
+  }
+  g2Add(); g2Render();
+  if (!g2CanMove()) {
+    g2.running = false;
+    document.getElementById("g2048Msg").textContent = "游戏结束！本局 " + g2.score + " 分" + (g2.score >= g2Best && g2.score > 0 ? " · 新纪录 🎉" : "");
+    document.getElementById("g2048Btn").textContent = "再来";
+    document.getElementById("g2048Overlay").classList.remove("hidden");
+  }
+}
+function g2048Start() {
+  g2.board = Array(16).fill(0);
+  g2.score = 0;
+  g2.running = true;
+  g2Add(); g2Add(); g2Render();
+  document.getElementById("g2048Overlay").classList.add("hidden");
+}
+document.addEventListener("keydown", function (e) {
+  if (!g2.running) return;
+  var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  var map = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right" };
+  if (map[k]) { e.preventDefault(); g2Move(map[k]); }
+});
+g2Render();
+
+/* ================= 中文打字测速 ================= */
+var IDIOMS = ["画蛇添足","守株待兔","亡羊补牢","掩耳盗铃","井底之蛙","刻舟求剑","自相矛盾","滥竽充数",
+  "买椟还珠","郑人买履","对牛弹琴","杯弓蛇影","打草惊蛇","水滴石穿","百发百中","班门弄斧",
+  "抛砖引玉","八仙过海","雪中送炭","锦上添花","一鸣惊人","螳臂当车","愚公移山","卧薪尝胆",
+  "破釜沉舟","四面楚歌","草木皆兵","风声鹤唳","指鹿为马","纸上谈兵","胸有成竹","出奇制胜",
+  "集思广益","群策群力","标新立异","匠心独运"];
+var typeTarget = "", typeStart = 0, typeTimer = null, typeDone = false;
+var typeBest = +(localStorage.getItem("toy_type_best") || 0);
+if (typeBest) document.getElementById("typeBest").textContent = typeBest;
+function typeReset() {
+  var pool = IDIOMS.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 6);
+  typeTarget = pool.join("");
+  typeStart = 0; typeDone = false;
+  clearInterval(typeTimer); typeTimer = null;
+  var box = document.getElementById("typeTarget");
+  box.innerHTML = "";
+  typeTarget.split("").forEach(function (ch) {
+    var s = document.createElement("span");
+    s.className = "todo"; s.textContent = ch;
+    box.appendChild(s);
+  });
+  var inp = document.getElementById("typeInput");
+  inp.value = ""; inp.disabled = false;
+  document.getElementById("typeTime").textContent = "0.0";
+  document.getElementById("typeAcc").textContent = "--";
+  document.getElementById("typeMsg").textContent = "";
+}
+function typeTick() {
+  if (!typeStart || typeDone) return;
+  document.getElementById("typeTime").textContent = ((Date.now() - typeStart) / 1000).toFixed(1);
+}
+document.getElementById("typeInput").addEventListener("input", function () {
+  if (typeDone) { this.value = ""; return; }
+  if (!typeStart) { typeStart = Date.now(); typeTimer = setInterval(typeTick, 100); }
+  var typed = this.value;
+  var spans = document.querySelectorAll("#typeTarget span");
+  var correct = 0;
+  for (var i = 0; i < spans.length; i++) {
+    if (i < typed.length) {
+      var okc = typed[i] === typeTarget[i];
+      spans[i].className = okc ? "ok" : "bad";
+      if (okc) correct++;
+    } else spans[i].className = "todo";
+  }
+  var acc = typed.length ? Math.round(correct / typed.length * 100) : null;
+  document.getElementById("typeAcc").textContent = acc === null ? "--" : acc + "%";
+  if (typed.length >= typeTarget.length) {
+    typeDone = true;
+    clearInterval(typeTimer); typeTimer = null;
+    var sec = (Date.now() - typeStart) / 1000;
+    var cpm = Math.round(typeTarget.length / sec * 60);
+    var msg = "🎉 " + cpm + " 字/分 · 用时 " + sec.toFixed(1) + "s";
+    if (!typeBest || cpm > typeBest) {
+      typeBest = cpm;
+      localStorage.setItem("toy_type_best", typeBest);
+      document.getElementById("typeBest").textContent = typeBest;
+      msg += " · 新纪录！";
+    }
+    document.getElementById("typeMsg").textContent = msg;
+    document.getElementById("typeInput").disabled = true;
+  }
+});
+typeReset();
+
+/* ================= 石头剪刀布 ================= */
+var RPS = ["✊", "✋", "✌️"];
+var RPS_NAME = ["石头", "布", "剪刀"];
+var rpsStats = { w: 0, d: 0, l: 0, streak: 0, best: 0 };
+try { rpsStats = JSON.parse(localStorage.getItem("toy_rps")) || rpsStats; } catch (e) {}
+function rpsRender() {
+  document.getElementById("rpsStats").textContent =
+    "胜 " + rpsStats.w + " · 平 " + rpsStats.d + " · 负 " + rpsStats.l +
+    " · 当前连胜 " + rpsStats.streak + " · 最高连胜 " + rpsStats.best;
+}
+function rpsPlay(u) {
+  var c = Math.floor(Math.random() * 3);
+  document.getElementById("rpsMe").textContent = RPS[u];
+  document.getElementById("rpsCpu").textContent = RPS[c];
+  var v = document.getElementById("rpsVerdict");
+  if (u === c) {
+    rpsStats.d++;
+    v.textContent = "平局！都是" + RPS_NAME[u];
+  } else if ((u - c + 3) % 3 === 1) {   // 0石头胜2剪刀, 1布胜0石头, 2剪刀胜1布
+    rpsStats.w++;
+    rpsStats.streak++;
+    if (rpsStats.streak > rpsStats.best) rpsStats.best = rpsStats.streak;
+    v.textContent = "你赢了！你的" + RPS_NAME[u] + "拿捏了" + RPS_NAME[c];
+  } else {
+    rpsStats.l++;
+    rpsStats.streak = 0;
+    v.textContent = "你输了…对方的" + RPS_NAME[c] + "治住了" + RPS_NAME[u];
+  }
+  localStorage.setItem("toy_rps", JSON.stringify(rpsStats));
+  rpsRender();
+}
+rpsRender();
 </script>
 </body>
 </html>
